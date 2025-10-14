@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Godot: Editor",
+      "type": "shell",
+      "command": "godot4 --editor --path .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Godot: Play",
+      "type": "shell",
+      "command": "godot4 --path .",
+      "problemMatcher": []
+    }
+  ]
+}
