@@ -5,7 +5,7 @@ extends Node2D
 @export var rows: int = 6
 @export var cell: int = 100
 
-const TILE_SCENE: PackedScene = preload("res://Tesselune/scenes/Tile.tscn")  # or res://Tesselune/scenes/Tile.tscn
+const TILE_SCENE: PackedScene = preload("res://scenes/Tile.tscn")  # or res://Tesselune/scenes/Tile.tscn
 
 func _ready() -> void:
 	for y in range(rows):

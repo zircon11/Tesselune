@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dyxococjg00po"]
 
-[ext_resource type="Script" uid="uid://bt8h76u0f4nnc" path="res://Tesselune/scripts/Tile.gd" id="1"]
+[ext_resource type="Script" uid="uid://bt8h76u0f4nnc" path="res://scripts/Tile.gd" id="1"]
 
 [node name="Tile" type="ColorRect"]
 custom_minimum_size = Vector2(96, 96)
