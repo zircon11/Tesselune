@@ -29,3 +29,14 @@ Thumbs.db
 .vscode/
 .idea/
 EOF
+
+
+# Godot Android build/export artifacts
+android/
+*.apk
+*.aab
+*.idsig
+.gradle/
+build/
+.gradle/
+*.keystore
