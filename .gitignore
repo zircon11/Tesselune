@@ -1,46 +1,31 @@
-# --- Godot (4.x) ---
-.godot/                 # editor cache
-.import/                # generated import cache
-*.import                # per-asset import metadata (regenerated)
+cat > .gitignore <<'EOF'
+# Godot engine temporary and build files
+.import/
+.godot/
+export_presets.cfg
+export.cfg
+*.import
+*.translation
+*.tscn.tmp
+*.tres.tmp
+*.import
+*.md5
+*.ctex
+*.uid
+*.cfg
+*.cache
 
-# If you don't want to share export presets, uncomment next line.
-# Most teams DO commit this so everyone shares export settings.
-# export_presets.cfg
-
-# Optional local editor caches
-.editor/
-.cache/
-
-# --- Android (custom build or exported projects) ---
-android/
+# Exported builds
 *.apk
-*.aab
-*.keystore
-*.jks
-# If you use Godot's Android custom build, these get generated:
-android/.gradle/
-android/build/
-android/local.properties
-android/gradle/
-android/gradlew
-android/gradlew.bat
+*.exe
+*.pck
+*.zip
 
-# --- iOS (when you export to Xcode) ---
-ios/
-*.ipa
-*.xcarchive
-*.xcworkspace/
-*.xcodeproj/
-*.xcuserstate
-*.xccheckout
-*.moved-aside
-
-# --- OS / tooling noise ---
+# OS / editor files
 .DS_Store
 Thumbs.db
 
-# --- (Optional) C# support (if you ever add it) ---
-.mono/
-.vs/
-*.csproj
-*.sln
+# IDE / editor metadata
+.vscode/
+.idea/
+EOF
