@@ -15,6 +15,17 @@ run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+StateRouter="*res://autoload/StateRouter.gd"
+GameState="*res://scripts/GameState.gd"
+
+[display]
+
+window/stretch/scale=1.81
+window/handheld/orientation=1
+
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

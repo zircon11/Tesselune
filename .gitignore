@@ -1,3 +1,46 @@
-# Godot 4+ specific ignores
-.godot/
-/android/
+# --- Godot (4.x) ---
+.godot/                 # editor cache
+.import/                # generated import cache
+*.import                # per-asset import metadata (regenerated)
+
+# If you don't want to share export presets, uncomment next line.
+# Most teams DO commit this so everyone shares export settings.
+# export_presets.cfg
+
+# Optional local editor caches
+.editor/
+.cache/
+
+# --- Android (custom build or exported projects) ---
+android/
+*.apk
+*.aab
+*.keystore
+*.jks
+# If you use Godot's Android custom build, these get generated:
+android/.gradle/
+android/build/
+android/local.properties
+android/gradle/
+android/gradlew
+android/gradlew.bat
+
+# --- iOS (when you export to Xcode) ---
+ios/
+*.ipa
+*.xcarchive
+*.xcworkspace/
+*.xcodeproj/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+
+# --- OS / tooling noise ---
+.DS_Store
+Thumbs.db
+
+# --- (Optional) C# support (if you ever add it) ---
+.mono/
+.vs/
+*.csproj
+*.sln
