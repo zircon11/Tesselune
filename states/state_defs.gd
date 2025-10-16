@@ -1,16 +1,13 @@
-# ---------------------------
-# states/state_defs.gd
-# ---------------------------
 extends Resource
 
 const STATES := {
-    "entry": {
-        "scene": "res://scenes/EntryCanvas.tscn",
-        "transitions": ["daily", "settings", "credits"],
+    "menu": {
+        "scene": "res://scenes/MainMenu.tscn",
+        "transitions": ["daily", "game", "settings", "credits"],
         "back": false
     },
     "daily": {
-        "scene": "res://scenes/DailyCanvas.tscn",
+        "scene": "res://scenes/DailyChallenge.tscn",
         "transitions": ["daily_result"],
         "back": true
     },
@@ -19,13 +16,18 @@ const STATES := {
         "transitions": [],
         "back": true
     },
+    "game": {
+        "scene": "res://scenes/Game.tscn",
+        "transitions": [],
+        "back": true
+    },
     "settings": {
-        "scene": "res://scenes/SettingsCanvas.tscn",
+        "scene": "res://scenes/Settings.tscn",
         "transitions": [],
         "back": true
     },
     "credits": {
-        "scene": "res://scenes/CreditsCanvas.tscn",
+        "scene": "res://scenes/Credits.tscn",
         "transitions": [],
         "back": true
     }
