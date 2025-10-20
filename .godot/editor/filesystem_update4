@@ -1,7 +1,2 @@
-res://scenes/MainMenu.tscn
-res://autoload/StateRouter.gd
-res://scripts/DailyCanvas.gd
-res://scripts/EntryCanvas.gd
-res://scripts/Main.gd
-res://states/state_defs.gd
-res://ui/ActionBar.gd
+res://ui/Key.tscn
+res://ui/Key.gd

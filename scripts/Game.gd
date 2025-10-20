@@ -1,76 +1,144 @@
 extends Control
 
-const SLOT_SCENE: PackedScene = preload("res://scenes/ui/LetterSlot.tscn")
+var SLOT_SCENE: PackedScene = null
 
-@onready var clue_lbl: Label          = get_node_or_null("Margin/VBox/Clue")       as Label
-@onready var phrase_grid: GridContainer = get_node_or_null("Margin/VBox/PhraseGrid") as GridContainer
-@onready var keyboard: GridContainer  = get_node_or_null("Margin/VBox/Keyboard")   as GridContainer
-@onready var check_btn: Button        = get_node_or_null("Margin/VBox/CheckBtn")   as Button
-@onready var GS: Node                 = get_node("/root/GameState")
+@onready var clue_lbl: Label        = $Margin/Clue
+@onready var GS: Node               = get_node_or_null("/root/GameState")
 
-var slots: Array[LetterSlot] = []
-var selected: LetterSlot = null
+var phrase_grid: GridContainer = null
+var slots: Array = []
+var selected: Node = null
 
 func _ready() -> void:
-	assert(clue_lbl != null, "Missing node at Margin/VBox/Clue")
-	assert(phrase_grid != null, "Missing node at Margin/VBox/PhraseGrid")
-	assert(keyboard != null, "Missing node at Margin/VBox/Keyboard")
-	assert(check_btn != null, "Missing node at Margin/VBox/CheckBtn")
+	# Ensure PhraseGrid exists under Margin
+	phrase_grid = $Margin.get_node_or_null("PhraseGrid") as GridContainer
+	if phrase_grid == null:
+		phrase_grid = GridContainer.new()
+		phrase_grid.name = "PhraseGrid"
+		phrase_grid.columns = 10
+		phrase_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		phrase_grid.size_flags_vertical = Control.SIZE_FILL
+		$Margin.add_child(phrase_grid)
+		$Margin.move_child(phrase_grid, 1) # right after Clue
 
-	var P: Dictionary = GS.current_puzzle
+
+	
+	# Load puzzle
+	var P: Dictionary = {}
+	if GS != null and ("current_puzzle" in GS):
+		P = GS.current_puzzle
 	if P.is_empty():
 		clue_lbl.text = "No puzzle loaded"
 		return
 
 	clue_lbl.text = String(P["clue"])
 	_build_phrase(P)
-	_build_keyboard()
-	check_btn.pressed.connect(_on_check)
 
 func _build_phrase(P: Dictionary) -> void:
 	phrase_grid.columns = 10
 	slots.clear()
+	for n in phrase_grid.get_children():
+		n.queue_free()
 
 	var phrase: String = String(P["phrase"])
 	for ch in phrase:
 		if ch == " ":
-			# lightweight spacer for word gaps
 			var spacer := Control.new()
-			spacer.custom_minimum_size = Vector2(20, 20)
+			spacer.custom_minimum_size = Vector2(5, 5)
+			spacer.set_meta("is_space", true)
 			phrase_grid.add_child(spacer)
 			continue
 		var num: int = int(P["letters_to_numbers"][ch])
-		var s: LetterSlot = SLOT_SCENE.instantiate() as LetterSlot
-		s.number = num
-		s.connect("slot_selected", Callable(self, "_on_slot_selected"))
+		var s: Node = _make_slot(num)
 		phrase_grid.add_child(s)
 		slots.append(s)
 
-func _build_keyboard() -> void:
-	for row in ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]:
-		for ch in row:
-			var b := Button.new()
-			b.text = ch
-			b.pressed.connect(_on_key_pressed.bind(ch))
-			keyboard.add_child(b)
+func _make_slot(num: int) -> Node:
+	if SLOT_SCENE != null:
+		var s := SLOT_SCENE.instantiate()
+		if _has_prop(s, "number"):
+			s.set("number", num)
+		else:
+			s.set_meta("number", num)
+		if s.has_signal("slot_selected"):
+			s.connect("slot_selected", Callable(self, "_on_slot_selected"))
+		return s
 
-func _on_slot_selected(s: LetterSlot) -> void:
+	# --- Fallback slot if scene path differs ---
+	var root := Control.new()
+	root.custom_minimum_size = Vector2(72, 72)
+	root.focus_mode = Control.FOCUS_ALL
+	root.set_meta("number", num)
+
+	var panel := Panel.new(); panel.name = "Panel"; root.add_child(panel)
+	var letter := Label.new()
+	letter.name = "Letter"
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	letter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	letter.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(letter)
+
+	root.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_on_slot_selected(root)
+	)
+	return root
+
+func _has_prop(obj: Object, prop: String) -> bool:
+	# Works for script-exported properties
+	var plist := obj.get_property_list()
+	for p in plist:
+		if p.has("name") and String(p["name"]) == prop:
+			return true
+	return false
+
+func _on_slot_selected(s: Node) -> void:
 	selected = s
 
 func _on_key_pressed(ch: String) -> void:
-	if selected != null:
-		selected.set_char(ch)
+	if selected == null: return
+	if selected.has_method("set_char"):
+		selected.call("set_char", ch)
+	else:
+		var label := selected.get_node_or_null("Panel/Letter") as Label
+		if label: label.text = ch
+
+func _on_backspace() -> void:
+	if selected == null: return
+	if selected.has_method("set_char"):
+		selected.call("set_char", "")
+	else:
+		var label := selected.get_node_or_null("Panel/Letter") as Label
+		if label: label.text = ""
 
 func _on_check() -> void:
-	var P: Dictionary = GS.current_puzzle
+	var P: Dictionary = {}
+	if GS != null and ("current_puzzle" in GS):
+		P = GS.current_puzzle
+	if P.is_empty(): return
+
 	for node in phrase_grid.get_children():
-		var s := node as LetterSlot
-		if s != null and not s.is_space:
-			var expected: String = String(P["numbers_to_letters"][s.number])
-			var typed: String = s.get_node("Panel/Letter").text
-			if typed != expected:
-				_flash_wrong()
-				return
+		if node.get_meta("is_space", false): continue
+
+		var num_val: int = -1
+		if _has_prop(node, "number"):
+			num_val = int(node.get("number"))
+		elif node.has_meta("number"):
+			num_val = int(node.get_meta("number"))
+
+		var expected: String = String(P["numbers_to_letters"][num_val])
+		var typed: String = ""
+		var lab := node.get_node_or_null("Panel/Letter") as Label
+		if lab:
+			typed = lab.text
+		elif node.has_method("get_char"):
+			typed = String(node.call("get_char"))
+
+		if typed != expected:
+			_flash_wrong()
+			return
+
 	_solved()
 
 func _flash_wrong() -> void:
@@ -81,7 +149,8 @@ func _flash_wrong() -> void:
 func _solved() -> void:
 	var dt := Time.get_datetime_dict_from_system()
 	var today := "%04d-%02d-%02d" % [dt.year, dt.month, dt.day]
-	GS.mark_daily_completed(today)
+	if GS != null and GS.has_method("mark_daily_completed"):
+		GS.mark_daily_completed(today)
 
 	var dlg := AcceptDialog.new()
 	dlg.title = "Great!"
